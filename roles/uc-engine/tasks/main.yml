@@ -14,9 +14,15 @@
     state: absent
 
 - name: "Install {{ wazo_meta_package }}"
+  # Packages published during the installation make the APT cache stale
   ansible.builtin.apt:
     name: "{{ wazo_meta_package }}"
     state: present
+    update_cache: true
+  register: meta_package_install
+  until: meta_package_install is succeeded
+  retries: 3
+  delay: 10
 
 - name: Install wazo-setupd
   ansible.builtin.apt:
